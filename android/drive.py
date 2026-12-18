@@ -1,0 +1,39 @@
+import subprocess,sys,time,re,os,zipfile,xml.etree.ElementTree as ET
+api=int(sys.argv[1]);P='com.nexorallc.unzipo';log=open('out/log.txt','w')
+def sh(*a,b=False,t=60):
+    try: r=subprocess.run(['adb',*a],capture_output=True,timeout=t)
+    except Exception as e: return b'' if b else str(e)
+    return r.stdout if b else (r.stdout+r.stderr).decode(errors='replace')
+def say(*a): print(*a,flush=True); print(*a,file=log,flush=True)
+def shot(n): open(f'out/{n}.png','wb').write(sh('exec-out','screencap','-p',b=True))
+def nodes():
+    sh('shell','uiautomator','dump','/sdcard/w.xml'); x=sh('shell','cat','/sdcard/w.xml')
+    try: return list(ET.fromstring(x[x.index('<?xml'):]).iter('node'))
+    except Exception: return []
+def tap(txt,wait=2):
+    for _ in range(4):
+        for n in nodes():
+            s=(n.get('text') or '')+'|'+(n.get('content-desc') or '')
+            if txt.lower() in s.lower():
+                a=list(map(int,re.findall(r'\d+',n.get('bounds'))))
+                if a[2]>a[0] and a[3]>a[1]:
+                    sh('shell','input','tap',str((a[0]+a[2])//2),str((a[1]+a[3])//2)); time.sleep(wait); say('tap',txt,a); return True
+        time.sleep(1)
+    say('NOT FOUND',txt,[n.get('text') for n in nodes() if n.get('text')][:40]); return False
+os.makedirs('s/Holiday Photos',exist_ok=True)
+for i in range(6): open(f's/Holiday Photos/note {i}.txt','w').write('Unzipo '*4000)
+with zipfile.ZipFile('s/Holiday Photos.zip','w',zipfile.ZIP_DEFLATED) as z:
+    for i in range(6): z.write(f's/Holiday Photos/note {i}.txt',f'Holiday Photos/note {i}.txt')
+sh('push','s/Holiday Photos.zip','/sdcard/Download/'); 
+say(sh('install','-r','android/u.apk',t=200)); sh('logcat','-c')
+sh('shell','am','start','-n',P+'/.MainActivity'); time.sleep(12); shot('a1-first')
+if api>=30: say(sh('shell','appops','set',P,'MANAGE_EXTERNAL_STORAGE','allow'))
+sh('shell','pm','grant',P,'android.permission.POST_NOTIFICATIONS')
+sh('shell','am','force-stop',P); time.sleep(1); sh('shell','am','start','-n',P+'/.MainActivity'); time.sleep(9); shot('a2-home')
+say('ps',sh('shell','ps','-A','-o','NAME,ARGS').count('unzipo'))
+tap('Files'); shot('a3-files'); tap('Download'); shot('a4-download'); tap('Holiday Photos.zip',4); shot('a5-archive')
+tap('Extract All',5); shot('a6-extract'); say(sh('shell','ls','-R','/sdcard/Download'))
+sh('shell','input','keyevent','4'); time.sleep(2); shot('a7-back'); tap('Tools'); shot('a8-tools'); tap('Activity'); shot('a9-activity')
+tap('Home'); tap('Light Or Dark'); time.sleep(1); shot('b1-theme'); tap('Add Files',3); shot('b2-pick')
+sh('shell','am','start','-a','android.intent.action.VIEW','-t','application/zip','-d','file:///sdcard/Download/Holiday%20Photos.zip',P); time.sleep(4); shot('b3-view')
+open('out/logcat.txt','w').write(sh('logcat','-d','-v','brief')[-200000:])
