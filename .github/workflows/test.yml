@@ -1,52 +1,12 @@
-name: Phone Debug
+name: Link Check
 on: { push: { branches: [dbg] } }
-permissions: { contents: write }
 jobs:
-  x86:
-    strategy: { fail-fast: false, matrix: { api: [34] } }
+  links:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm; mkdir -p out
-      - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: '${{ matrix.api }}', target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: 'python3 android/demo.py' }
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: 'x86-${{ matrix.api }}', path: out }
-  arm:
-    if: false
-    runs-on: ubuntu-24.04-arm
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          mkdir -p out; export ANDROID_SERIAL=localhost:5555
-          sudo apt-get update -qq; sudo apt-get install -y -qq adb >out/apt.txt 2>&1; which adb
-          sudo modprobe binder_linux devices="binder,hwbinder,vndbinder" ; lsmod | grep binder; uname -a
-          sudo docker run -itd --rm --privileged --name redroid -v $PWD/data:/data -p 5555:5555 redroid/redroid:14.0.0-latest androidboot.redroid_width=1080 androidboot.redroid_height=2340 androidboot.redroid_dpi=440 androidboot.redroid_gpu_mode=guest
-          for i in $(seq 60); do adb connect localhost:5555 >/dev/null; [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
-          adb devices; adb shell getprop ro.product.cpu.abilist; adb shell getprop ro.build.version.release
-          python3 android/drive.py arm
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: arm, path: out }
-  aab:
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          curl -sL -o bt.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
-          java -jar bt.jar validate --bundle android/u.aab; java -jar bt.jar build-apks --bundle android/u.aab --output x.apks && unzip -l x.apks
-  collect:
-    needs: [x86, arm]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { path: got }
-      - run: |
-          git config user.name ci; git config user.email ci@users.noreply.github.com
-          ls got; git checkout --orphan dbg-out; git rm -rfq --cached .; git add -f got; git commit -qm "Test results"; git push -f origin dbg-out
+          for f in Unzipo-Setup.exe Unzipo-Portable.zip Unzipo.apk; do curl -s -o $f -D h -w "%{http_code} %{size_download} $f\n" https://unzipo.nexorallc.co/get/$f; grep -iE "content-type|disposition" h; sha256sum $f; done
+          for u in / /privacy /nothing /robots.txt /sitemap.xml /demo/background-work.mp4 /img/og.png; do curl -s -o /dev/null -w "%{http_code} %{content_type} $u\n" https://unzipo.nexorallc.co$u; done
+          curl -s https://www.nexorallc.co/ | grep -o "unzipo.nexorallc.co[^\"' ]*" | sort | uniq -c
+          curl -s https://www.nexorallc.co/ | grep -oE "(eleven products|slice\(0,9\)\.map|data-count=.[0-9]+)" | sort | uniq -c
+          curl -s -o /dev/null -w "%{http_code} pennu\n" https://pennu.nexorallc.co/icon.png
