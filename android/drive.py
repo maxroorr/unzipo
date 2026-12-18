@@ -12,7 +12,8 @@ def nodes():
     except Exception: return []
 def tap(txt,wait=2):
     for _ in range(4):
-        for n in nodes():
+        N=nodes(); ex=[n for n in N if txt in (n.get('text'),n.get('content-desc'))]
+        for n in ex[::-1] or N:
             s=(n.get('text') or '')+'|'+(n.get('content-desc') or '')
             if txt.lower() in s.lower():
                 a=list(map(int,re.findall(r'\d+',n.get('bounds'))))
@@ -24,7 +25,11 @@ os.makedirs('s/Holiday Photos',exist_ok=True)
 for i in range(6): open(f's/Holiday Photos/note {i}.txt','w').write('Unzipo '*4000)
 with zipfile.ZipFile('s/Holiday Photos.zip','w',zipfile.ZIP_DEFLATED) as z:
     for i in range(6): z.write(f's/Holiday Photos/note {i}.txt',f'Holiday Photos/note {i}.txt')
-sh('shell','settings','put','global','hide_error_dialogs','1'); sh('push','s/Holiday Photos.zip','/sdcard/Download/'); 
+sh('shell','settings','put','global','hide_error_dialogs','1'); 
+for _ in range(40):
+    if sh('shell','ls','-d','/sdcard/Download').strip()=='/sdcard/Download': break
+    time.sleep(3)
+say(sh('push','s/Holiday Photos.zip','/sdcard/Download/Holiday Photos.zip')); sh('shell','input','keyevent','82') 
 say(sh('install','-r','android/u.apk',t=200)); sh('logcat','-c')
 sh('shell','am','start','-n',P+'/.MainActivity'); time.sleep(12); shot('a1-first')
 if api>=30: say(sh('shell','appops','set',P,'MANAGE_EXTERNAL_STORAGE','allow'))
