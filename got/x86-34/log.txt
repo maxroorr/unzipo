@@ -1,0 +1,23 @@
+Performing Streamed Install
+Success
+
+total 614428
+-rw-rw---- 1 u0_a179 media_rw 104857600 2026-12-18 21:56 Footage1.raw
+-rw-rw---- 1 u0_a179 media_rw 104857600 2026-12-18 21:56 Footage2.raw
+-rw-rw---- 1 u0_a179 media_rw 104857600 2026-12-18 21:56 Footage3.raw
+-rw-rw---- 1 u0_a179 media_rw 104857600 2026-12-18 21:56 Footage4.raw
+-rw-rw---- 1 u0_a179 media_rw 104857600 2026-12-18 21:56 Footage5.raw
+-rw-rw---- 1 u0_a179 media_rw 104857600 2026-12-18 21:56 Footage6.raw
+2
+
+tap My Files [252, 2157, 446, 2280]
+tap Download [677, 1561, 879, 1616]
+[[438, 503, 504, 569]]
+[('Search', '', '[803,151][916,267]'), ('Light Or Dark Look', '', '[939,151][1052,267]'), ('Go Back', '', '[23,311][139,427]'), ('Downloads', '', '[149,319][448,419]'), ('New Folder', '', '[693,311][805,427]'), ('Show As List', '', '[819,311][931,427]'), ('Sort', '', '[945,311][1057,427]'), ('Select', '', '[438,503][504,569]'), ('Compress', '', '[414,1965][763,2086]'), ('More', '', '[782,1968][895,2081]'), ('Clear Selection', '', '[913,1968][1026,2081]'), ('Home', '', '[57,2157][254,2280]'), ('My Files', '', '[252,2157][446,2280]'), ('Compress', '', '[472,2151][609,2285]'), ('Activity', '', '[635,2157][832,2280]'), ('Tools', '', '[826,2157][1023,2280]')]
+[('Compress', '[414,1965][763,2086]'), ('Compress', '[472,2151][609,2285]')]
+tap Compress [472, 2151, 609, 2285]
+tap 7Z [254, 1330, 435, 1427]
+tap Compress Now [42, 2180, 1042, 2298]
+    isForeground=true foregroundId=1 types=00000001 foregroundNoti=Notification(channel=work shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0xff14132b vis=PRIVATE)
+
+tap Activity [635, 2157, 832, 2280]
