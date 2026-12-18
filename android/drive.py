@@ -41,5 +41,16 @@ tap('My Files'); shot('a3-files'); tap('Download'); shot('a4-download'); time.sl
 tap('Extract All',5); shot('a6-extract'); say(sh('shell','ls','-R','/sdcard/Download'))
 sh('shell','input','keyevent','4'); time.sleep(2); shot('a7-back'); tap('Tools'); shot('a8-tools'); tap('Activity'); shot('a9-activity')
 tap('Home'); tap('Light Or Dark'); time.sleep(1); shot('b1-theme'); tap('Compress',3); shot('b2-pick')
-sh('shell','am','start','-a','android.intent.action.VIEW','-t','application/zip','-d','file:///sdcard/Download/Holiday%20Photos.zip',P); time.sleep(4); shot('b3-view')
+sh('shell','input','keyevent','4'); time.sleep(2); tap('Tools'); 
+for _ in range(6): sh('shell','input','swipe','540','1700','540','400','200')
+time.sleep(1); tap('Settings',2)
+for _ in range(6): sh('shell','input','swipe','540','1700','540','400','200')
+time.sleep(1); shot('c1-settings')
+tap('Home')
+# demo film for the foreground service: a long extraction, with the progress note, from outside the app
+sh('shell','mkdir -p /sdcard/Download/Films; cd /sdcard/Download/Films; for i in 1 2 3 4 5 6; do dd if=/dev/urandom of=Clip$i.mp4 bs=1048576 count=90 2>/dev/null; done',t=200)
+v=subprocess.Popen(['adb','shell','screenrecord','--time-limit','100','--bit-rate','3000000','/sdcard/v.mp4']); time.sleep(2)
+tap('My Files',2); tap('Download',2); tap('Select',1); shot('d0'); 
+c=[n for n in nodes() if 'Films' in (n.get('text') or '')]; say([x.get('bounds') for x in c])
+v.terminate(); 
 open('out/logcat.txt','w').write(sh('logcat','-d','-v','brief')[-200000:])
