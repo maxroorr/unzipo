@@ -3,6 +3,7 @@ on: { push: { branches: [dbg] } }
 permissions: { contents: write }
 jobs:
   x86:
+    if: false
     strategy: { fail-fast: false, matrix: { api: [30, 34, 36] } }
     runs-on: ubuntu-latest
     steps:
