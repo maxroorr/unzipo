@@ -1,5 +1,5 @@
 import subprocess,sys,time,re,os,zipfile,xml.etree.ElementTree as ET
-api=int(sys.argv[1]);P='com.nexorallc.unzipo';log=open('out/log.txt','w')
+api=34 if sys.argv[1]=='arm' else int(sys.argv[1]);P='com.nexorallc.unzipo';log=open('out/log.txt','w')
 def sh(*a,b=False,t=60):
     try: r=subprocess.run(['adb',*a],capture_output=True,timeout=t)
     except Exception as e: return b'' if b else str(e)
@@ -24,7 +24,7 @@ os.makedirs('s/Holiday Photos',exist_ok=True)
 for i in range(6): open(f's/Holiday Photos/note {i}.txt','w').write('Unzipo '*4000)
 with zipfile.ZipFile('s/Holiday Photos.zip','w',zipfile.ZIP_DEFLATED) as z:
     for i in range(6): z.write(f's/Holiday Photos/note {i}.txt',f'Holiday Photos/note {i}.txt')
-sh('push','s/Holiday Photos.zip','/sdcard/Download/'); 
+sh('shell','settings','put','global','hide_error_dialogs','1'); sh('push','s/Holiday Photos.zip','/sdcard/Download/'); 
 say(sh('install','-r','android/u.apk',t=200)); sh('logcat','-c')
 sh('shell','am','start','-n',P+'/.MainActivity'); time.sleep(12); shot('a1-first')
 if api>=30: say(sh('shell','appops','set',P,'MANAGE_EXTERNAL_STORAGE','allow'))

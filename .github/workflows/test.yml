@@ -3,7 +3,7 @@ on: { push: { branches: [dbg] } }
 permissions: { contents: write }
 jobs:
   x86:
-    if: false
+    strategy: { fail-fast: false, matrix: { api: [30, 34, 36] } }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -11,10 +11,10 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm; mkdir -p out
       - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: bash android/dbg.sh x86 }
+        with: { api-level: '${{ matrix.api }}', target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: 'python3 android/drive.py ${{ matrix.api }}' }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: x86, path: out }
+        with: { name: 'x86-${{ matrix.api }}', path: out }
   arm:
     runs-on: ubuntu-24.04-arm
     steps:
@@ -26,10 +26,17 @@ jobs:
           sudo docker run -itd --rm --privileged --name redroid -v $PWD/data:/data -p 5555:5555 redroid/redroid:14.0.0-latest androidboot.redroid_width=1080 androidboot.redroid_height=2340 androidboot.redroid_dpi=440 androidboot.redroid_gpu_mode=guest
           for i in $(seq 60); do adb connect localhost:5555 >/dev/null; [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
           adb devices; adb shell getprop ro.product.cpu.abilist; adb shell getprop ro.build.version.release
-          bash android/dbg.sh arm
+          python3 android/drive.py arm
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: arm, path: out }
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sL -o bt.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          java -jar bt.jar validate --bundle android/u.aab; java -jar bt.jar build-apks --bundle android/u.aab --output x.apks && unzip -l x.apks
   collect:
     needs: [x86, arm]
     if: always()
