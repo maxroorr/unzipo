@@ -1,73 +1,36 @@
-name: Package Test
-on: { push: { branches: [ci] } }
+name: Phone Debug
+on: { push: { branches: [dbg] } }
 permissions: { contents: write }
 jobs:
-  windows:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - shell: pwsh
-        run: |
-          $sdk = (Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1).DirectoryName
-          mkdir out | Out-Null
-          & "$sdk\makepri.exe" createconfig /cf priconfig.xml /dq en-US /o
-          (Get-Content priconfig.xml -Raw) -replace '(?s)<packaging>.*?</packaging>','' | Set-Content priconfig.xml
-          & "$sdk\makepri.exe" new /pr msix /cf priconfig.xml /of msix\resources.pri /mn msix\AppxManifest.xml /o
-          Get-ChildItem msix | Select-Object Name
-          & "$sdk\makeappx.exe" pack /v /d msix /p out\Unzipo.msix /o
-          if ($LASTEXITCODE) { exit 1 }
-          Copy-Item out\Unzipo.msix test.msix
-          $c = New-SelfSignedCertificate -Type Custom -Subject "CN=7A255AB4-8CC9-4177-9233-A90D619E1B28" -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3","2.5.29.19={text}")
-          Export-Certificate -Cert $c -FilePath c.cer | Out-Null
-          Import-Certificate -FilePath c.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
-          & "$sdk\signtool.exe" sign /fd SHA256 /sha1 $c.Thumbprint test.msix
-          Add-AppxPackage test.msix -ErrorAction Stop
-          Get-AppxPackage *Unzipo* | Format-List Name,Version,Status
-          Start-Process "shell:AppsFolder\NEXORALLC.Unzipo_j1dw4yrzf6r9j!Unzipo"
-          Start-Sleep 20
-          Get-Process Unzipo,msedgewebview2 -ErrorAction SilentlyContinue | Format-Table Name,Id,MainWindowTitle
-          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
-          function Shot($n){ $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $m=New-Object System.Drawing.Bitmap $b.Width,$b.Height; $g=[System.Drawing.Graphics]::FromImage($m); $g.CopyFromScreen(0,0,0,0,$m.Size); $m.Save("$pwd\out\$n.png") }
-          Shot win1
-          $d="$env:USERPROFILE\Downloads"; mkdir "$d\src" -Force | Out-Null; 1..5 | % { "hello $_" * 900 | Out-File "$d\src\f$_.txt" }
-          Compress-Archive "$d\src" "$d\sample.zip" -Force
-          $exe=(Get-AppxPackage *Unzipo*).InstallLocation + "\Unzipo.exe"
-          Remove-Item "$d\src" -Recurse
-          Invoke-CommandInDesktopPackage -PackageFamilyName NEXORALLC.Unzipo_j1dw4yrzf6r9j -AppId Unzipo -Command $exe -Args "--smart `"$d\sample.zip`""
-          Start-Sleep 8
-          Shot win2
-          Get-ChildItem $d -Recurse | Select-Object FullName
-          Get-Content "$env:LOCALAPPDATA\Packages\NEXORALLC.Unzipo_j1dw4yrzf6r9j\LocalCache\Local\Unzipo\*.txt" -ErrorAction SilentlyContinue | Out-File out\winlog.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: win, path: out }
-  android:
-    if: contains(github.event.head_commit.message, 'phone')
+  x86:
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { api: [30, 34, 36] } }
     steps:
       - uses: actions/checkout@v4
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          mkdir -p out
-      - if: matrix.api == 36
-        run: |
-          curl -sL -o bt.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
-          java -jar bt.jar validate --bundle android/u.aab > out/aab.txt 2>&1; java -jar bt.jar build-apks --bundle android/u.aab --output x.apks --mode universal >> out/aab.txt 2>&1; echo "rc $?" >> out/aab.txt; tail -5 out/aab.txt
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm; mkdir -p out
       - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: ${{ matrix.api }}
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          script: python3 android/drive.py ${{ matrix.api }}
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: bash android/dbg.sh x86 }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "android-${{ matrix.api }}", path: out }
+        with: { name: x86, path: out }
+  arm:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out
+          sudo apt-get update -qq; sudo apt-get install -y -qq linux-modules-extra-$(uname -r) android-tools-adb adb >out/apt.txt 2>&1 || true
+          sudo modprobe binder_linux devices="binder,hwbinder,vndbinder" ; lsmod | grep binder; uname -a
+          sudo docker run -itd --rm --privileged --name r -v $PWD/data:/data -p 5555:5555 redroid/redroid:14.0.0-latest androidboot.redroid_width=1080 androidboot.redroid_height=2340 androidboot.redroid_dpi=440 androidboot.redroid_gpu_mode=guest
+          for i in $(seq 60); do adb connect localhost:5555 >/dev/null; [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
+          adb devices; adb shell getprop ro.product.cpu.abilist; adb shell getprop ro.build.version.release
+          bash android/dbg.sh arm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: arm, path: out }
   collect:
-    needs: [windows, android]
+    needs: [x86, arm]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -76,4 +39,4 @@ jobs:
         with: { path: got }
       - run: |
           git config user.name ci; git config user.email ci@users.noreply.github.com
-          git checkout --orphan ci-out; git rm -rfq --cached .; git add -f got; git commit -qm "Test results"; git push -f origin ci-out
+          git checkout --orphan dbg-out; git rm -rfq --cached .; git add -f got; git commit -qm "Test results"; git push -f origin dbg-out
