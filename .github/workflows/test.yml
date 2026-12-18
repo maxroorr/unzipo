@@ -5,8 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for f in Unzipo-Setup.exe Unzipo-Portable.zip Unzipo.apk; do curl -s -o $f -D h -w "%{http_code} %{size_download} $f\n" https://unzipo.nexorallc.co/get/$f; grep -iE "content-type|disposition" h; sha256sum $f; done
-          for u in / /privacy /nothing /robots.txt /sitemap.xml /demo/background-work.mp4 /img/og.png; do curl -s -o /dev/null -w "%{http_code} %{content_type} $u\n" https://unzipo.nexorallc.co$u; done
-          curl -s https://www.nexorallc.co/ | grep -o "unzipo.nexorallc.co[^\"' ]*" | sort | uniq -c
-          curl -s https://www.nexorallc.co/ | grep -oE "(eleven products|slice\(0,9\)\.map|data-count=.[0-9]+)" | sort | uniq -c
-          curl -s -o /dev/null -w "%{http_code} pennu\n" https://pennu.nexorallc.co/icon.png
+          curl -s https://www.nexorallc.co/ > w; grep -oE "\{n:'(FILEJET|Unzipo)'.{0,900}" w | cut -c1-900
+          curl -s https://www.nexorallc.co/ | grep -oE ".{200}get.microsoft.com.{200}"
+          curl -s -o /dev/null -w "%{http_code} %{content_type} badge\n" "https://get.microsoft.com/images/en-us%20dark.svg"
+          sleep 30; curl -s https://unzipo.nexorallc.co/ | grep -c 9MWXQT7N4SRV
