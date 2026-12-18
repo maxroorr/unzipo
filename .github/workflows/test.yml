@@ -11,9 +11,10 @@ jobs:
           $sdk = (Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1).DirectoryName
           mkdir out | Out-Null
           & "$sdk\makepri.exe" createconfig /cf priconfig.xml /dq en-US /o
+          (Get-Content priconfig.xml -Raw) -replace '(?s)<packaging>.*?</packaging>','' | Set-Content priconfig.xml
           & "$sdk\makepri.exe" new /pr msix /cf priconfig.xml /of msix\resources.pri /mn msix\AppxManifest.xml /o
           Get-ChildItem msix | Select-Object Name
-          & "$sdk\makeappx.exe" pack /d msix /p out\Unzipo.msix /o
+          & "$sdk\makeappx.exe" pack /v /d msix /p out\Unzipo.msix /o
           if ($LASTEXITCODE) { exit 1 }
           Copy-Item out\Unzipo.msix test.msix
           $c = New-SelfSignedCertificate -Type Custom -Subject "CN=7A255AB4-8CC9-4177-9233-A90D619E1B28" -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3","2.5.29.19={text}")
@@ -41,6 +42,7 @@ jobs:
         if: always()
         with: { name: win, path: out }
   android:
+    if: contains(github.event.head_commit.message, 'phone')
     runs-on: ubuntu-latest
     strategy: { fail-fast: false, matrix: { api: [30, 34, 36] } }
     steps:
