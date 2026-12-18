@@ -14,7 +14,7 @@ b=[list(map(int,re.findall(r'\d+',n.get('bounds')))) for n in nodes() if n.get('
 if b: sh('shell','input','tap',str((b[0][0]+b[0][2])//2),str((b[0][1]+b[0][3])//2)); time.sleep(2)
 shot('e1'); say([ (n.get('text'),n.get('content-desc'),n.get('bounds')) for n in nodes() if n.get('clickable')=='true'])
 N=[n for n in nodes() if 'ompress' in (n.get('text') or '')+(n.get('content-desc') or '')]; say([(n.get('text'),n.get('bounds')) for n in N])
-b=[list(map(int,re.findall(r'\d+',n.get('bounds')))) for n in N][0]; sh('shell','input','tap',str((b[0]+b[2])//2),str((b[1]+b[3])//2)); time.sleep(4); shot('e2'); tap('7Z',1); tap('Compress Now',4); shot('e3'); time.sleep(3)
+b=[list(map(int,re.findall(r'\d+',n.get('bounds')))) for n in N][0]; sh('shell','input','tap',str((b[0]+b[2])//2),str((b[1]+b[3])//2)); time.sleep(3); tap('Compress',3); shot('e2'); tap('7Z',1); tap('Compress Now',4); shot('e3'); time.sleep(3)
 sh('shell','input','keyevent','3'); time.sleep(3); shot('e4'); sh('shell','cmd','statusbar','expand-notifications'); time.sleep(8); shot('e5')
 sh('shell','cmd','statusbar','collapse'); time.sleep(1); sh('shell','am','start','-n',P+'/.MainActivity'); time.sleep(3); tap('Activity',6); shot('e6')
 sh('shell','pkill -2 screenrecord'); time.sleep(5); sh('pull','/sdcard/v.mp4','out/demo.mp4',t=200)
