@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          mkdir -p out
+          mkdir -p out; export ANDROID_SERIAL=localhost:5555
           sudo apt-get update -qq; sudo apt-get install -y -qq adb >out/apt.txt 2>&1; which adb
           sudo modprobe binder_linux devices="binder,hwbinder,vndbinder" ; lsmod | grep binder; uname -a
           sudo docker run -itd --rm --privileged --name redroid -v $PWD/data:/data -p 5555:5555 redroid/redroid:14.0.0-latest androidboot.redroid_width=1080 androidboot.redroid_height=2340 androidboot.redroid_dpi=440 androidboot.redroid_gpu_mode=guest
