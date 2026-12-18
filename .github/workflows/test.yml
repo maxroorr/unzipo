@@ -3,7 +3,7 @@ on: { push: { branches: [dbg] } }
 permissions: { contents: write }
 jobs:
   x86:
-    strategy: { fail-fast: false, matrix: { api: [34, 36] } }
+    strategy: { fail-fast: false, matrix: { api: [34] } }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -11,11 +11,12 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm; mkdir -p out
       - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: '${{ matrix.api }}', target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: 'python3 android/drive.py ${{ matrix.api }}' }
+        with: { api-level: '${{ matrix.api }}', target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: 'python3 android/demo.py' }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'x86-${{ matrix.api }}', path: out }
   arm:
+    if: false
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +32,7 @@ jobs:
         if: always()
         with: { name: arm, path: out }
   aab:
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

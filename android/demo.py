@@ -1,0 +1,20 @@
+import subprocess,time,sys,re
+sys.argv=['x','34']; src=open('android/drive.py').read(); i=src.index("os.makedirs('s/Holiday"); exec(src[:i])
+sh('shell','settings','put','global','hide_error_dialogs','1'); sh('shell','settings','put','system','screen_off_timeout','1800000')
+for _ in range(40):
+    if sh('shell','ls','-d','/sdcard/Download').strip()=='/sdcard/Download': break
+    time.sleep(3)
+say(sh('install','-r','android/u.apk',t=200)); sh('shell','appops','set',P,'MANAGE_EXTERNAL_STORAGE','allow'); sh('shell','pm','grant',P,'android.permission.POST_NOTIFICATIONS')
+sh('shell','mkdir -p /sdcard/Download/Films; cd /sdcard/Download/Films; for i in 1 2 3 4 5 6; do dd if=/dev/urandom of=Clip$i.mp4 bs=1048576 count=100 2>/dev/null; done',t=300)
+say(sh('shell','ls -la /sdcard/Download/Films; nproc')); sh('shell','input','keyevent','82')
+sh('shell','am','start','-n',P+'/.MainActivity'); time.sleep(14)
+v=subprocess.Popen(['adb','shell','screenrecord','--time-limit','110','--size','720x1600','--bit-rate','3000000','/sdcard/v.mp4']); time.sleep(3)
+tap('My Files',2); tap('Download',2)
+b=[list(map(int,re.findall(r'\d+',n.get('bounds')))) for n in nodes() if n.get('text')=='Select' or n.get('content-desc')=='Select']; say(b)
+if b: sh('shell','input','tap',str((b[0][0]+b[0][2])//2),str((b[0][1]+b[0][3])//2)); time.sleep(2)
+shot('e1'); say([ (n.get('text'),n.get('content-desc'),n.get('bounds')) for n in nodes() if n.get('clickable')=='true'])
+N=[n for n in nodes() if 'ompress' in (n.get('text') or '')+(n.get('content-desc') or '')]; say([(n.get('text'),n.get('bounds')) for n in N])
+tap('Compress',3); shot('e2'); tap('7Z',1); tap('Compress Now',4); shot('e3'); time.sleep(3)
+sh('shell','input','keyevent','3'); time.sleep(3); shot('e4'); sh('shell','cmd','statusbar','expand-notifications'); time.sleep(8); shot('e5')
+sh('shell','cmd','statusbar','collapse'); time.sleep(1); sh('shell','am','start','-n',P+'/.MainActivity'); time.sleep(3); tap('Activity',6); shot('e6')
+sh('shell','pkill -2 screenrecord'); time.sleep(5); sh('pull','/sdcard/v.mp4','out/demo.mp4',t=200)
