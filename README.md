@@ -6,6 +6,7 @@ Unzipo opens ZIP, RAR, 7Z and more than 40 other formats, and packs your own fil
 
 | Download | For |
 |---|---|
+| [**Microsoft Store**](https://apps.microsoft.com/detail/9MWXQT7N4SRV) | Windows 10 and 11, updates by itself |
 | [**Unzipo-Setup.exe**](https://unzipo.nexorallc.co/get/Unzipo-Setup.exe) | Windows 10 and 11, 64-bit |
 | [**Unzipo-Portable.zip**](https://unzipo.nexorallc.co/get/Unzipo-Portable.zip) | Windows, runs without installing |
 | [**Unzipo.apk**](https://unzipo.nexorallc.co/get/Unzipo.apk) | Android 7 or newer, 64-bit |
